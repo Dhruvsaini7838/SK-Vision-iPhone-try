@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071221">
+<title>Phone Cinema | SK Vision</title>
+<link rel="stylesheet" href="cinema.css?v=6.4.0"></head>
+<body style="background:#071221;color:white;margin:0">
+<noscript>Enable JavaScript to use Phone Cinema.</noscript>
+<script type="module">
+import {createCinema} from './phone-cinema.js?v=6.4.0';
+const cinema = createCinema({onClose:()=>location.replace('./index.html')});
+// Only prefill a shared address. Loading it always takes an explicit tap.
+let shared='';
+if(location.hash.startsWith('#share=')){
+  try{shared=decodeURIComponent(location.hash.slice(7)).slice(0,8192)}catch{}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+cinema.prefill(shared);
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {searchTitles,webResults,shortcuts,normalAddress} from '../search.js';
+import {jarvisCommand} from '../voice.js';
+const parse=phrase=>jarvisCommand('Hey Jarvis '+phrase);
+assert.equal(parse('open result two').query,2);
+assert.equal(parse('play number 3').query,3);
+assert.equal(parse('play dolphins on youtube').query,'dolphins');
+assert.equal(parse('open bbc dot co dot uk').query,'bbc.co.uk');
+assert.equal(parse('back to results').command,'results');
+assert.equal(parse('new search').command,'newSearch');
+assert.equal(parse('play Neon Drift').command,'gameStart');
+assert.equal(jarvisCommand('open result one').command,null);
+assert.equal(normalAddress('bbc dot co dot uk slash news'),'bbc.co.uk/news');
+assert.equal(shortcuts('BBC News')[0].url,'https://www.bbc.co.uk/news');
+assert.deepEqual(shortcuts('constructor'),[]);
+const id='aqz-KE-bpKQ',url='https://www.youtube.com/watch?v='+id;
+const result=(data,ok=true)=>({ok,json:async()=>data});
+const yt=await searchTitles({mode:'youtube',term:'ice & sky',key:'fixture',token:'next'},async(url,opts)=>{
+ const u=new URL(url);
+ assert.equal(u.origin,'https://www.googleapis.com');
+ assert.equal(u.searchParams.get('pageToken'),'next');
+ assert.equal(u.searchParams.get('q'),'ice & sky');
+ assert.equal(u.searchParams.get('videoEmbeddable'),'true');
+ assert.equal(u.searchParams.get('videoSyndicated'),'true');
+ assert.equal(opts.cache,'no-store');
+ return result({items:[{id:{videoId:id},snippet:{title:'Ice',channelTitle:'Nature'}},{id:{videoId:'bad'},snippet:{title:'Bad'}}],nextPageToken:'token'});
+});
+assert.equal(yt.hits[0].url,url);assert.equal(yt.hits.length,1);assert.equal(yt.next,'token');
+await assert.rejects(searchTitles({mode:'youtube',term:'test',key:'fixture'},async()=>result({error:{errors:[{reason:'quotaExceeded'}]}},false)),/limit/);
+const fixture={results:[{url,title:[{value:'Video'},{value:' 1'}]},{url:'https://youtu.be/'+id},{url:'https://example.org/'},{url:'javascript:alert(1)'},{url:'https://user:pass@example.org/'},{url:'https://www.youtube.com/'}]};
+assert.equal(webResults(fixture,true).length,1);
+assert.equal(webResults(fixture,true)[0].title,'Video 1');
+assert.equal(webResults(fixture).length,3);
+const web=await searchTitles({mode:'web',term:'sky',key:'NOLEAK'},async(url)=>{
+ assert.equal(new URL(url).hostname,'api.mwmbl.org');assert.ok(!url.includes('NOLEAK'));return result(fixture)
+});
+assert.equal(web.hits.length,3);
+console.log('PASS: VR title search, pagination, quota error, web links, key separation, result selection and voice navigation');
+
+const {resolveInput,originalURL,bookmark,saved,toggleSaved}=await import('../browse.js');
+assert.equal(originalURL('example.org/watch?clip=ABC','web'),'https://example.org/watch?clip=ABC');
+assert.equal(originalURL('youtube','web'),'https://www.youtube.com/');
+assert.equal(originalURL('blue sky','youtube'),'https://www.youtube.com/results?search_query=blue%20sky');
+assert.equal(resolveInput('Dune: part two','youtube').kind,'find');
+assert.equal(resolveInput('abc.def','youtube').kind,'find');
+assert.equal(resolveInput('https://youtube.com/results?search_query=deep+ocean','web').term,'deep ocean');
+assert.equal(resolveInput('youtu.be/'+id,'web').id,id);
+assert.equal(resolveInput('my new video','youtube').mode,'youtube');
+for(const value of ['javascript:alert(1)','data:,hello','https://user:pass@example.org','//example.org'])assert.throws(()=>originalURL(value,'web'));
+const dataStore=new Map();
+globalThis.localStorage={getItem:k=>dataStore.get(k),setItem:(k,v)=>dataStore.set(k,v)};
+assert.equal(bookmark(resolveInput('example.org/?token=abc','web')),null);
+const entry=bookmark(resolveInput('youtu.be/'+id,'web'),'Ice');
+assert.equal(toggleSaved(entry),true);assert.equal(saved()[0].title,'Ice');assert.equal(toggleSaved(entry),false);assert.equal(saved().length,0);
+console.log('PASS: direct phone navigation, title routing, safe saves, removal and invalid URLs');

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {HandWheel,rimAngle} from '../wheel.js';
+const hands=(s=0,x=0)=>[[-1],[1]].map(([k])=>Array.from({length:21},()=>({x:.5+x+k*.16,y:.5+k*s})));
+const w=new HandWheel();
+const sample=(s,t,dx=0)=>w.sample(hands(s,dx),1.6,t,t);
+for(let i=0;i<=8;i++)sample(0,i*50);
+assert.ok(w.locked);assert.equal(w.value,0);
+sample(0,450,.08);assert.equal(w.value,0);
+for(let i=10;i<=15;i++)sample(.15,i*50);
+assert.ok(w.value>.9);
+assert.equal(rimAngle(hands(.1),1.6),rimAngle(hands(.1).reverse(),1.6));
+for(let i=16;i<=22;i++)sample(-.15,i*50);
+assert.ok(w.value<-.9);
+w.sample([],1.6,1170,1170);assert.equal(w.state,'drive');
+w.sample([],1.6,1500,1500);assert.equal(w.state,'lost');
+w.reset();for(let i=0;i<20;i++)w.sample(hands(.02),1.6,42,42);
+assert.equal(w.locked,false);
+console.log('PASS: two-hand neutral grip, hand order, translation, steering direction, stale input and loss');

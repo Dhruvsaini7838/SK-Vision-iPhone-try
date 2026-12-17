@@ -1,0 +1,310 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		993749BC9D8543713E34235A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Browser.swift";
+			sourceTree = "<group>";
+		};
+		B02925D7F8CF476BD31CD762 = {
+			isa = PBXBuildFile;
+			fileRef = 993749BC9D8543713E34235A;
+		};
+		CFA3C67B3452AC3B80C642EB = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Cinema.swift";
+			sourceTree = "<group>";
+		};
+		94CAD612E01B7999D68D9C49 = {
+			isa = PBXBuildFile;
+			fileRef = CFA3C67B3452AC3B80C642EB;
+		};
+		A6BE885773390F9CBAE82363 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Pointing.swift";
+			sourceTree = "<group>";
+		};
+		5A1F66EFE598089BC79854EC = {
+			isa = PBXBuildFile;
+			fileRef = A6BE885773390F9CBAE82363;
+		};
+		7E609212BB3424C9F9714F44 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Routing.swift";
+			sourceTree = "<group>";
+		};
+		53F4D7569210614CA4282744 = {
+			isa = PBXBuildFile;
+			fileRef = 7E609212BB3424C9F9714F44;
+		};
+		B20EA5F3702A01B39EFE3A6D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SKVisionApp.swift";
+			sourceTree = "<group>";
+		};
+		733DE59DB68133E02EA4DE3F = {
+			isa = PBXBuildFile;
+			fileRef = B20EA5F3702A01B39EFE3A6D;
+		};
+		7F9ABB22D33DFDDAEA7D081D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "XRHost.swift";
+			sourceTree = "<group>";
+		};
+		406290C18CC4BE2C1CC31E67 = {
+			isa = PBXBuildFile;
+			fileRef = 7F9ABB22D33DFDDAEA7D081D;
+		};
+		28AAD1477D5182D66D4B03B3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		993A6F0DC816349E9715E5C7 = {
+			isa = PBXBuildFile;
+			fileRef = 28AAD1477D5182D66D4B03B3;
+		};
+		D63105960ABCDCD743A7466F = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = XR;
+			sourceTree = "<group>";
+		};
+		00FBF35339F0769D81F93622 = {
+			isa = PBXBuildFile;
+			fileRef = D63105960ABCDCD743A7466F;
+		};
+		26B2A637F7DC4079D5AB78A5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.xml";
+			path = "PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+		};
+		4D41DD372D8E0FAD9BCA5A62 = {
+			isa = PBXBuildFile;
+			fileRef = 26B2A637F7DC4079D5AB78A5;
+		};
+		59BD0A3FF43B32849B319E64 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "Info.plist";
+			sourceTree = "<group>";
+		};
+		F6C433ACAC2A27CC06A06258 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "SKVision.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		FBDC4F23F93125BBEEAE800C = {
+			isa = PBXGroup;
+			children = (
+				F6C433ACAC2A27CC06A06258,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1F13B3BC20A296E08C212BE = {
+			isa = PBXGroup;
+			children = (
+				993749BC9D8543713E34235A,
+				CFA3C67B3452AC3B80C642EB,
+				A6BE885773390F9CBAE82363,
+				7E609212BB3424C9F9714F44,
+				B20EA5F3702A01B39EFE3A6D,
+				7F9ABB22D33DFDDAEA7D081D,
+				28AAD1477D5182D66D4B03B3,
+				D63105960ABCDCD743A7466F,
+				26B2A637F7DC4079D5AB78A5,
+				59BD0A3FF43B32849B319E64,
+			);
+			path = SKVision;
+			sourceTree = "<group>";
+		};
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (
+				A1F13B3BC20A296E08C212BE,
+				FBDC4F23F93125BBEEAE800C,
+			);
+			sourceTree = "<group>";
+		};
+		2EB56BE3C2D93CDAB0C52E67 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B02925D7F8CF476BD31CD762,
+				94CAD612E01B7999D68D9C49,
+				5A1F66EFE598089BC79854EC,
+				53F4D7569210614CA4282744,
+				733DE59DB68133E02EA4DE3F,
+				406290C18CC4BE2C1CC31E67,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF39DD055C3EF8226FBE929D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		87DF60DE337FB58864343E39 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				993A6F0DC816349E9715E5C7,
+				00FBF35339F0769D81F93622,
+				4D41DD372D8E0FAD9BCA5A62,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7082CC0B6FC1282FCEABD07A = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "SKVision/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "7.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dhruvsaini.skvision.phone";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_PREVIEWS = YES;
+			};
+		};
+		639A7CA24D39909E713B47F7 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "SKVision/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "7.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dhruvsaini.skvision.phone";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_PREVIEWS = YES;
+			};
+		};
+		C57128001CE614BF8549D6BB = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7082CC0B6FC1282FCEABD07A,
+				639A7CA24D39909E713B47F7,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0E8A3AD980EC179856012B7E = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C57128001CE614BF8549D6BB;
+			buildPhases = (
+				2EB56BE3C2D93CDAB0C52E67,
+				AF39DD055C3EF8226FBE929D,
+				87DF60DE337FB58864343E39,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SKVision;
+			productName = SKVision;
+			productReference = F6C433ACAC2A27CC06A06258;
+			productType = "com.apple.product-type.application";
+		};
+		89E1FD6268CC0F221A2BE178 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = "5.0";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+		};
+		E6DE6C99132752C914FEF632 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = "5.0";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+		};
+		862894B703A6DEDF96A9DD6C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178,
+				E6DE6C99132752C914FEF632,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		98F54143AB4E86B28C3AFEE0 = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				BuildIndependentTargetsInParallel = YES;
+			};
+			buildConfigurationList = 862894B703A6DEDF96A9DD6C;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FBDC4F23F93125BBEEAE800C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0E8A3AD980EC179856012B7E,
+			);
+		};
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0;
+}

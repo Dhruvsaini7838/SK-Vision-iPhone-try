@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video in Safari | SK Vision</title>
+<link rel="stylesheet" href="./cinema.css?v=6.4.0">
+<style>body{margin:0;background:#07101e}#pc-room textarea{display:block;width:100%;border-radius:10px;background:#03070d;color:#bfebee;padding:10px;font:13px/1.5 monospace}li{margin-bottom:10px}</style>
+</head><body>
+<main id="pc-room"><section class="pc-start">
+<div class="pc-row pc-brand">SK VISION / SHORTCUTS<a href="cinema.html">Phone Cinema</a></div>
+<h1>Already playing in Safari?</h1>
+<p>This optional shortcut puts a regular inline video on the current page into both lenses. It stays on that site. Try it on trusted public video pages only. It cannot control other tabs, YouTube, protected players, the YouTube app or videos inside another frame.</p>
+<h2>Send a YouTube link directly</h2>
+<p>For links, you can skip scripting. Create a separate shortcut named <b>Send to Cinema</b>. Enable Show in Share Sheet for URLs. Use <b>URL Encode</b> on Shortcut Input. Add a <b>Text</b> action with the prefix below followed immediately by the encoded result variable. Finish with <b>Open URLs</b> using that text.</p>
+<textarea id="prefix" rows="2" aria-label="Cinema address prefix" readonly></textarea>
+<p>Share a YouTube or video URL to Send to Cinema. Check the address, then tap Web / Go. The shortcut passes the URL in the page fragment. Avoid sharing private links or tokens.</p>
+<h2>Set up inline video on iPhone</h2>
+<ol>
+<li>Review the code below. It draws a video twice on your screen and adds local controls. Copy it with the button.</li>
+<li>Open Shortcuts, tap + and add <b>Run JavaScript on Web Page</b>. Replace the sample code with what you copied.</li>
+<li>In the shortcut details enable <b>Show in Share Sheet</b>. Set the input to <b>Safari Web Pages</b> and the action’s web page to <b>Shortcut Input</b>. Add <b>Show Result</b> after the script to see status messages. Name it <b>SK Both Eyes</b>.</li>
+<li>If iOS asks about scripting, review the permissions and Apple’s instructions. Only allow a script you understand on a site you trust.</li>
+</ol>
+<div class="pc-row"><button class="primary" id="copy" disabled>Copy shortcut code</button>
+<a href="https://support.apple.com/guide/shortcuts/use-the-run-javascript-on-webpage-action-apdb71a01d93/ios" target="_blank" rel="noopener">Apple guide</a></div>
+<p id="note" role="status"></p>
+<textarea aria-label="Shortcut source" rows="7" readonly></textarea>
+<h2>Watch a video</h2>
+<p>Play it inline in Safari, leave native fullscreen, rotate to landscape, then choose Share → SK Both Eyes. Dismiss the result. Use Play / Pause, ±10 seconds, Size or Exit. If the screen goes black or stops, tap Exit or reload the page. This experimental helper depends on Safari keeping the script and video active.</p>
+<p>For Android, use Phone Cinema with a video link or file. For a YouTube video, copy its Share link into Phone Cinema.</p>
+</section></main>
+<script>
+document.querySelector('#prefix').value=new URL('cinema.html#share=',location.href).href;
+const text=document.querySelector('textarea[rows="7"]'),note=document.querySelector('#note'),copy=document.querySelector('#copy');
+fetch('./browser-video.js').then(r=>{if(!r.ok)throw Error();return r.text()}).then(s=>{
+ if(!s.startsWith('// SK Vision 6.1.'))throw Error();
+ text.value=s;copy.disabled=false;
+}).catch(()=>note.textContent='Missing browser-video.js. Check the upload.');
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(text.value);note.textContent='Copied. Paste into Shortcuts.'}catch{text.focus();text.select();note.textContent='Choose Copy on the selected code.'}};
+</script></body></html>

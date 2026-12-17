@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Search setup | SK Vision</title>
+<link rel="stylesheet" href="./cinema.css?v=6.4.0">
+<style>body{background:#07101e;margin:0}#pc-room input[type=password]{display:block;width:100%;background:#03080f;font-size:16px;margin:10px 0}#pc-room code{overflow-wrap:anywhere;color:#77edda}li{margin:8px 0}</style></head>
+<body><main id="pc-room"><section class="pc-start">
+<div class="pc-row pc-brand">SK VISION / XR 6.4<a href="index.html">Back to Vision</a></div>
+<h1>Search setup</h1>
+<p>Do this once before putting on the headset. Web searches use Mwmbl. Without a Google key, video searches only show individual YouTube links found by that web index. Coverage and browser access vary.</p>
+<h2>YouTube title search</h2>
+<ol>
+<li>Open Google Cloud and create or select a personal project. Enable YouTube Data API v3.</li>
+<li>Open Credentials and create an API key. Under Application restrictions, select Websites and allow <code id="origin"></code></li>
+<li>Under API restrictions, allow only YouTube Data API v3. Save and wait a few minutes for the restrictions to apply.</li>
+<li>Enter the restricted key here. The check sends one search for “nature” to Google and uses search quota. Only a successful check saves the key.</li>
+</ol>
+<div class="pc-row">
+<a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">Enable API</a>
+<a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credentials</a>
+</div>
+<form style="margin-top:16px"><label for="key">Restricted key</label>
+<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter a restricted key" required>
+<div class="pc-row"><button id="save" class="primary">Check and save</button><button id="forget" type="button">Forget key</button></div>
+<p id="state" role="status" aria-live="polite"></p></form>
+<p>The key is stored in this browser on this origin. Other scripts or projects on this origin can read it. Use a dedicated restricted key and a quota cap. Never publish keys on GitHub. Forget key removes this browser’s copy. To revoke it, delete it in Google Cloud.</p>
+<p>Video titles are sent to Google if a key is saved. Otherwise searches use Mwmbl. Opening a result contacts its provider. Do not search for passwords or private links.</p>
+<div class="pc-row"><a href="./index.html">Open SK Vision</a><a href="./cinema.html">Phone Cinema</a>
+<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube terms</a>
+<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy</a></div>
+</section></main><script type="module" src="./setup.js?v=6.4.0"></script></body></html>

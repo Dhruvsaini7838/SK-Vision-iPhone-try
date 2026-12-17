@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SK Vision XR 6.4</title>
+<style>
+/* VOICE: playful tech demo, Quest-like calm glass
+   IDEA: a mixed-reality headset home screen living in your room
+   PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
+   COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
+   LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
+:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Arial,"DejaVu Sans",sans-serif;overflow:hidden;overscroll-behavior:none}
+#cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover;transition:opacity .5s}
+#env{display:none}
+#gl,#fx,#hands{pointer-events:none}
+#gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
+#world{position:fixed;inset:0;z-index:2}
+#world>div{pointer-events:none}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel.aim{outline-color:rgba(94,224,255,.45)}
+.panel.held{outline-color:var(--acc)}
+.panel[hidden]{display:none}
+.scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scr iframe{width:100%;height:100%;border:0;display:block}
+.scr canvas{width:100%;height:100%;display:block;background:#000}
+.grab{height:34px;display:flex;align-items:center;justify-content:center}
+.grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
+.held .grab::after{background:var(--acc)}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
+button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
+button.flash{transform:scale(.92);background:var(--acc);color:#001018}
+.wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wbar{margin-bottom:10px}.wlinks{margin-top:10px}
+.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
+.wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
+.wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
+.wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
+.info h2{margin:2px 4px 10px;font-size:24px;line-height:1.1}
+.info p{margin:0 4px 9px;font-size:17px;color:#cdd5ea}
+.info b{color:var(--acc)}
+.clk{display:grid;gap:2px;padding:6px 10px}.clk b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}.clk span{font-size:19px;color:#cdd5ea}
+.wx{display:grid;gap:6px;padding:4px 8px}
+.wxTop{display:flex;align-items:center;justify-content:space-between}
+.wxTop b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.wxTop span{font-size:54px;line-height:1}
+#wxC{font-size:20px;font-weight:600}
+.sub{font-size:16px;color:#aab4cc}
+.hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:#cdd5ea}
+.hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
+.hrs i{display:block;font-style:normal;font-size:22px}
+#hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+#chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
+#chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
+#chip i.ok{background:#3dff9a}
+#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
+#menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
+.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
+#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
+#shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
+#shot p{margin:0;color:#cdd5ea}
+.pctl{position:absolute;top:-92px;right:10px;display:flex;gap:12px}
+.pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
+#flatBar{top:auto;bottom:max(8px,env(safe-area-inset-bottom));max-width:680px}
+#ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
+.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
+.rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
+.app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.kout{min-height:60px;background:rgba(0,0,0,.45);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.key{min-width:62px;min-height:62px;padding:0;font-size:24px;border-radius:14px}
+.key.wide{min-width:260px;font-size:18px}
+.kgo{background:var(--acc);color:#001018}
+.krow button:not(.key){min-height:56px}
+#menu h3{margin:4px 0 0;font-size:15px;color:#aab4cc;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.sel{border-color:var(--acc);color:var(--acc)}
+#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
+.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
+.sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
+.sw.sel{border-color:#fff}
+#score{font:700 22px/54px inherit;padding:0 10px}
+#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
+#start .card{max-width:440px;text-align:left}
+#start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
+#start h1 span{color:var(--acc)}
+#start p{color:#c3cce0;margin:0 0 14px;font-size:17px}
+#start ul{margin:0 0 22px;padding-left:20px;color:#c3cce0}
+#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
+#st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
+#start{overflow:auto;place-items:safe center}#start .card{width:min(100%,460px)}
+#start .mode-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 10px}
+#start button{font:600 16px Arial,"DejaVu Sans",sans-serif}#go{width:auto}#goVR{background:#263e50}
+#calibration,#voiceSetup{background:#101a27;color:var(--ink);border:1px solid #466378;border-radius:18px;width:min(700px,95vw);max-height:92dvh}
+#calibration::backdrop,#voiceSetup::backdrop{background:#030710ec}#calibration canvas{width:100%;max-height:32vh;object-fit:contain;background:#000}
+#calibration h2{margin:0 0 8px}#calibration footer{position:sticky;bottom:0;padding:8px;background:#101a27;display:flex;gap:8px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:12px 0}
+.sliders label{display:block;font-size:14px}.sliders input{display:block;width:100%;accent-color:var(--acc)}.sliders output{float:right;color:var(--acc)}
+body.immersive:not(.headset) #gl{z-index:1}
+body.headset #world{visibility:hidden;pointer-events:none}body.headset #world *{pointer-events:none!important}
+body.headset #hud,body.headset #fx,body.headset #hands,body.headset #env{display:none!important}
+body.headset #cam{opacity:0!important}body.headset #gl{pointer-events:auto;touch-action:none}
+#orientation{display:none}body.headset #orientation{position:fixed;bottom:5px;left:5px;z-index:7;color:white;background:#101a27}
+@media(orientation:portrait){body.headset #orientation{display:block}}
+#vrPanel input,.webp input,.kbp input{background:#0e1521;color:white;font:22px Arial,"DejaVu Sans",sans-serif;padding:10px;width:100%;border:1px solid #526074;border-radius:10px}
+#localFile{display:none}.vrOnly{display:none}body.headset .vrOnly{display:block}
+.panel .pctl{gap:5px}.pctl button{width:64px;min-height:64px;font-size:26px}
+#st{white-space:pre-line}.key{min-width:0;flex:1}.key.wide{min-width:100px}
+#start .card{box-sizing:border-box;width:min(100%,600px);max-width:600px;padding:clamp(16px,4vw,36px);border:1px solid #365264;border-radius:24px;background:linear-gradient(145deg,#102431,#0b111b 65%);box-shadow:0 20px 80px #0007}
+#start h1{font-size:clamp(40px,7vw,60px);letter-spacing:-.055em}#start .mode-buttons{gap:12px}
+#start .mode-buttons button{display:grid;gap:6px;align-content:start;text-align:left;padding:16px;border-radius:15px}
+#start .mode-buttons small{font-size:12px;font-weight:500}#goVR{background:#1b3546;border:1px solid #55849a}
+.phone-icon,.visor-icon{box-sizing:border-box;display:block;height:25px;border:2px solid currentColor;border-radius:5px;margin:0 0 8px}
+.phone-icon{width:17px}.visor-icon{width:43px;background:radial-gradient(circle at 25% 50%,currentColor 0 3px,transparent 4px),radial-gradient(circle at 75% 50%,currentColor 0 3px,transparent 4px)}
+.launch-tools{display:flex;flex-wrap:wrap;gap:6px}#start .launch-tools button{min-height:42px;padding:6px 12px;font-size:14px}
+.use-help{margin:16px 0;color:#d4e5ec}.use-help summary{cursor:pointer;font-weight:600}#start .use-help p{margin:8px 0;font-size:15px}
+#start .seated{margin:12px 0 0;padding-top:12px;border-top:1px solid #35414d;font-size:13px;color:#bbc5ce}
+#start #jarvisState:empty,#start #st:empty{display:none}#start #jarvisState:not(:empty){margin:10px 0;color:var(--acc);font-size:14px}
+@media(orientation:landscape) and (max-height:500px){#start{padding:8px}#start .card{padding:14px 20px}#start h1{font-size:34px}#start .mode-buttons{margin:8px 0}#start .mode-buttons button{grid-template-columns:45px 1fr;gap:2px 8px;padding:10px}.mode-buttons i{grid-row:span 2;align-self:center;margin:0}.use-help{margin:6px 0}}
+#destination{color:var(--ink);background:#15202d;max-width:min(440px,85vw);border:1px solid #537084;border-radius:18px;padding:20px}
+body.watching .live-player{padding:0;border:0;background:black}
+body.watching .live-player>:not(.scr),body.watching #menuBtn,body.watching .hudb,body.watching #flatBar span{display:none}
+body.watching #flatBar{bottom:2px;padding:3px}body.watching #flatBar button{min-height:44px}
+#destination h2{margin:0}#destination input{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:6px 0 14px;color:inherit;background:#0a121c;border:1px solid #668093;border-radius:8px}
+#destinationLink{background:#9ae8f5;color:#11202b}#destinationLink[aria-disabled=true]{opacity:.45}
+
+/* XR4 recovery controls: mirrored touch-only buttons; separate from scene raycasts. */
+#rescue{position:fixed;left:0;right:0;bottom:max(5px,env(safe-area-inset-bottom));z-index:8;display:flex;pointer-events:none}
+#rescue[hidden]{display:none!important}
+.rescue-eye{width:50%;display:flex;justify-content:center;gap:3px;padding:0 5px;pointer-events:none}
+.rescue-eye button{pointer-events:auto;touch-action:manipulation;min-width:0;min-height:32px;padding:7px 6px;font:700 clamp(10px,1.7vw,13px)/1 Arial, "DejaVu Sans", sans-serif;border:1px solid #73b7cc;border-radius:10px;background:#142d3d;color:#effaff;box-shadow:0 1px 7px #0009}
+.rescue-eye button[data-rescue="clear"]{background:#50303a;border-color:#a56a79}
+.control-label{display:block;font-size:13px;color:#a6bbc8;margin:8px 0 5px;font-weight:600}
+#startSelection{width:100%;background:#142637;border:1px solid #5a8197;border-radius:12px;color:#eaf7fc;padding:10px 12px;font-size:16px}
+#start .card{max-width:480px;background:linear-gradient(150deg,#132436,#101922);border:1px solid #375367;border-radius:24px;box-shadow:0 22px 64px #0008}
+.panel.settings .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.panel.settings .bar button{background:#214157;border:1px solid #53798d;border-radius:12px;padding:14px;font-size:23px;min-height:58px;color:#fff;font-weight:700}
+.panel.settings .bar button:hover,.panel.settings .bar button.hover{background:#247687}
+
+.krow[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<link rel="stylesheet" href="./cinema.css?v=6.4.0">
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="env"></canvas>
+<canvas id="gl"></canvas>
+<div id="world"></div>
+<canvas id="fx"></canvas>
+<canvas id="hands"></canvas>
+
+<div id="hud">
+  <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
+  <div class="tbar" id="drawBar" hidden>
+    <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
+    <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
+    <button class="sw" data-act="col" data-c="#ffd23f" style="background:#ffd23f"></button>
+    <button class="sw" data-act="col" data-c="#7dff6a" style="background:#7dff6a"></button>
+    <button data-act="penMode" id="penB">✎ Free</button><button data-act="undo">Undo</button><button data-act="clearDraw">Clear</button><button data-act="exitMode">Done</button>
+  </div>
+  <div class="tbar" id="flatBar" hidden><span style="align-self:center;padding:0 8px;font-weight:600">Touch mode: tap inside the player with your finger</span><button data-act="flatOff" class="kgo">Done</button><button id="embedBack" data-act="embedBack" hidden>Return to headset</button></div>
+  <div class="tbar" id="gameBar" hidden>
+    <span id="score">0 · 60s</span><button data-act="exitMode">Quit game</button>
+  </div>
+  <div id="toast"></div>
+  <div id="ring" hidden></div>
+  <div id="menu" hidden>
+    <div class="row"><button data-act="launcher">Apps</button><button data-act="headset">Enter headset</button><button data-act="fullscreen">Fullscreen</button><button data-act="calibrate">Calibration</button><button data-act="quick">Quick settings</button><button data-act="autoSetup">Auto setup</button><button data-act="voice">Jarvis</button></div>
+    <h3>Play</h3>
+    <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
+    <h3>World</h3>
+    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <h3>PS5 cast</h3>
+    <div class="row"><input id="castCode" placeholder="16-character pairing code" inputmode="text" maxlength="19" autocomplete="off"><button data-act="castGo">Connect</button></div>
+    <h3>Browser</h3>
+    <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
+    <h3>Screens</h3>
+    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
+    <h3>Drawings</h3>
+    <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
+    <h3>Play a YouTube link</h3>
+    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
+    <div class="row"><button data-act="close">Close menu</button></div>
+  </div>
+  <button id="menuBtn" data-act="menu">Menu</button>
+  <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
+  <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+  <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
+    <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
+</div>
+
+<div id="rescue" aria-label="Headset recovery controls" hidden>
+  <div class="rescue-eye"><button data-rescue="home" aria-label="Home">Home</button><button data-rescue="close" aria-label="Close active">Close</button><button data-rescue="clear" aria-label="Clear scene">Clear</button><button data-rescue="reset" aria-label="Recenter">Centre</button><button data-rescue="auto" aria-label="Auto clarity">Auto</button><button data-rescue="voice" aria-label="Jarvis microphone">Mic</button></div>
+  <div class="rescue-eye"><button data-rescue="home" aria-label="Home">Home</button><button data-rescue="close" aria-label="Close active">Close</button><button data-rescue="clear" aria-label="Clear scene">Clear</button><button data-rescue="reset" aria-label="Recenter">Centre</button><button data-rescue="auto" aria-label="Auto clarity">Auto</button><button data-rescue="voice" aria-label="Jarvis microphone">Mic</button></div>
+</div>
+<div id="start">
+  <div class="card">
+    <h1>SK <span>Vision XR 6.4</span></h1>
+    <p>Immersive 3D games, cinema, realistic-inspired worlds and Jarvis commands.</p>
+
+    <div class="mode-buttons"><button id="go" disabled><i class="phone-icon" aria-hidden="true"></i>Smartphone Mode<small>One full-screen view</small></button><button id="goVR" disabled><i class="visor-icon" aria-hidden="true"></i>VR Headset Mode<small>Comfort optics applied automatically</small></button></div>
+    <a href="./cinema.html" style="display:block;background:#79f0dc;color:#041725;padding:12px;margin:10px 0;border-radius:14px;font-weight:700;text-align:center;text-decoration:none">Phone Cinema · No camera needed</a>
+    <a href="./setup.html" style="display:block;text-align:center;color:#90efdf;padding:8px">Optional search setup for web previews</a>
+    <label for="browseMode" class="control-label">Browser and YouTube</label>
+    <select id="browseMode" style="background:#193047;color:white;padding:9px;border-radius:9px;width:100%;font-size:15px"><option value="vr">Use XR web previews</option><option value="original" selected>Open iPhone browser</option></select>
+    <label for="startSelection"  class="control-label">Selection method</label>
+<select id="startSelection"><option value="pointHold">Point and hold (recommended)</option><option value="air">Air double-click (tracked index finger)</option><option value="pinchDouble">Double pinch (tracked hand)</option><option value="double">Screen double-tap</option><option value="dwell">Head gaze (hands-free)</option><option value="single">Single-tap</option><option value="pinch">Classic pinch</option></select>
+<div class="launch-tools"><button id="prepare" disabled>Calibrate headset</button>
+    <button id="startAuto">Auto setup</button>
+    <button id="jarvisStart" disabled>Enable Jarvis</button></div>
+    <details class="use-help"><summary>How to control the headset</summary><p>Point your index finger at a tile and hold until the progress ring completes. To move a window, hold Move, point at its new position and hold still to place it. Use Larger, Smaller or Maximise for resizing. Keep your hand visible to the rear camera. Select Head gaze if you need completely hands-free controls. Home, Close, Clear, Centre, Auto and Mic stay available at the bottom of both views. Enable Jarvis with a physical tap. To watch a computer tab in both lenses, open the <a href="cast.html" target="_blank" rel="noopener">cast page</a> on your computer.</p></details>
+    <p class="seated">Use the headset seated, with your phone sideways and the rear camera clear. Walking, driving and navigating obstacles are unsafe.</p>
+    <p id="jarvisState" role="status"></p>
+    <button id="withoutCam">Phone without camera</button><button id="withoutCamVR">VR without camera</button>
+    <div id="st" role="status">Loading renderer…</div>
+  </div>
+</div>
+<button id="orientation" data-act="headset">Turn on auto-rotate and turn phone sideways · Exit VR</button>
+<dialog id="calibration"><h2>Headset calibration</h2><canvas aria-label="Left and right alignment targets"></canvas><p>Centre each target in its lens. Adjust IPD for virtual depth. Fine-tune with the live grid in Quick settings.</p><div class="sliders"></div><footer><button class="done">Done</button><button class="reset">Reset defaults</button></footer></dialog>
+<dialog id="destination" aria-labelledby="destinationTitle">
+  <h2 id="destinationTitle">Full browser</h2>
+  <p>Use your phone to open a regular browser tab. Return to the SK Vision tab to resume your workspace.</p>
+  <label for="destinationInput">Address or search</label>
+  <input id="destinationInput" type="text" autocomplete="off" enterkeyhint="go">
+  <div class="row"><a id="destinationLink" class="btn" target="_blank" rel="noopener noreferrer">Open in browser</a><button type="button" id="destinationClose">Cancel</button></div>
+</dialog>
+<dialog id="voiceSetup">
+  <form method="dialog">
+    <h2>Jarvis voice controls</h2>
+    <p>Use your microphone for commands like “Hey Jarvis, calibrate it” or “Hey Jarvis, open menu.” Your browser may send audio to its speech recognition service. Enable before inserting the phone. If unavailable, open Jarvis / mic and use Type command or Commands.</p>
+    <button id="jarvisConsent" type="button">Enable continuous listening</button><button id="jarvisPush" type="button">Push to talk (one command)</button>
+    <button>Cancel</button>
+  </form>
+</dialog>
+<input type="file" id="localFile" accept="video/*">
+<input type="file" id="panoramaFile" accept="image/*" hidden>
+<script src="./vendor/peerjs.min.js"></script>
+<script type="module">
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+import('./app.js?v=6.4.0').catch(e => { document.querySelector('#st').textContent = 'Renderer unavailable. Enable WebGL and check that all project files were uploaded. ' + e.message; });
+</script>
+</body>
+</html>
